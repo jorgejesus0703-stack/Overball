@@ -1,4 +1,4 @@
-import base64
+﻿import base64
 import html
 import os
 import threading
@@ -11,6 +11,7 @@ import requests
 import streamlit as st
 
 from analyzer import calcular_probabilidades_poisson
+from motor import ler_odds
 from simulador import simular, MAX_JOGOS
 from database import (init_db, buscar_palpites, inserir_palpite,
                       remover_palpite, limpar_palpites)
@@ -199,7 +200,9 @@ def ler_espn(dados, liga, desporto):
                 lados = sorted(c["competitors"], key=lambda x: x.get("homeAway") != "home")
                 casa, fora = [(x.get("team") or x.get("athlete") or x["roster"])["displayName"]
                               for x in lados[:2]]
-                yield jogo(c["id"], liga, desporto, local(c.get("date") or ev["date"]), casa, fora)
+                novo = jogo(c["id"], liga, desporto, local(c.get("date") or ev["date"]), casa, fora)
+                novo["odds"] = ler_odds(c)
+                yield novo
             except (KeyError, ValueError, TypeError):
                 continue
 
@@ -342,7 +345,7 @@ if seccao == "Boletim":
     mostrar_boletim()
     st.stop()
 if seccao == "Simulador":
-    simular(DONO, LIGAS)
+    simular(DONO, LIGAS, todos)
     st.stop()
 
 ICONES = {"Todos": "🏆", "Futebol": "⚽", "Basquetebol": "🏀", "Futebol Americano": "🏈",
