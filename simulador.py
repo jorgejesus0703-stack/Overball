@@ -54,8 +54,10 @@ def simular(dono, ligas, jogos):
     st.session_state.setdefault("sim_valor", 1000)
     valor = st.number_input("Valor a simular (Kz)", 100, 10_000_000, step=100, key="sim_valor")
     a, b = st.columns(2)
+    a.metric("Chance de ganhar", f"{chance:.2%}")
+    b.metric("Chance de perder", f"{1 - chance:.2%}")
+    a, b = st.columns(2)
     a.metric("Odd total", f"{odd_total:,.2f}")
-    b.metric("Chance de ganhar", f"{chance:.2%}")
-    st.metric("Valor total a receber", f"{valor * odd_total:,.0f} Kz")
+    b.metric("Valor total a receber", f"{valor * odd_total:,.0f} Kz")
     st.caption("Simulação: nenhum dinheiro é apostado. As odds estimadas não são de uma casa "
                "de apostas, e o valor real pago pode ser diferente.")
