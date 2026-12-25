@@ -62,6 +62,22 @@ st.markdown("""
  @media (min-width:641px) and (max-width:1100px) {
    [data-testid="stHorizontalBlock"]:has(.st-key-lateral) { flex-wrap:wrap; }
    [data-testid="stHorizontalBlock"]:has(.st-key-lateral) > [data-testid="stColumn"] { flex:1 1 100% !important; } }
+ .st-key-barra { border-bottom:1px solid #1e3a5f; padding-bottom:10px; margin-bottom:6px; }
+ .logo { display:flex; align-items:center; gap:9px; }
+ .logo img { width:40px; height:40px; }
+ .logo b { font-size:1.3rem; letter-spacing:2px; font-style:italic; color:#fff; white-space:nowrap; }
+ .st-key-barra [data-testid="stMarkdownContainer"] { margin-bottom:0 !important; }
+ .st-key-seccao [data-testid="stButtonGroup"], .st-key-seccao [role="group"] { justify-content:flex-end !important; }
+ @media (max-width:640px) {
+   .st-key-barra [data-testid="stHorizontalBlock"] { flex-direction:row; flex-wrap:nowrap; gap:.4rem; }
+   .st-key-barra [data-testid="stColumn"] { min-width:0 !important; width:auto !important; flex:0 0 auto !important; }
+   .st-key-barra [data-testid="stColumn"]:last-child { flex:1 1 0 !important; }
+   .logo { gap:6px; } .logo img { width:32px; height:32px; } .logo b { font-size:1rem; letter-spacing:1px; }
+   .st-key-seccao [role="group"], .st-key-seccao [data-testid="stButtonGroup"] > div { flex-wrap:nowrap !important; gap:4px !important; }
+   .st-key-seccao button { min-width:0 !important; width:40px; padding:0 !important; justify-content:center; }
+   .st-key-seccao button p { font-size:0 !important; }
+   .st-key-seccao button p span { font-size:1.25rem !important; margin:0 !important; }
+ }
  .liga { display:flex; justify-content:space-between; background:rgba(30,77,140,.4);
    border-left:4px solid #4da6ff; border-radius:10px; padding:8px 14px; margin-top:12px; font-weight:700; }
  .hora { color:#6fb8ff; font-size:.8rem; font-weight:700; }
@@ -85,7 +101,6 @@ st.markdown("""
  [data-testid="stButtonGroup"] button:is([kind$="Active"],[data-testid$="Active"],[aria-checked="true"],[aria-pressed="true"],[data-selected="true"]) { background:linear-gradient(135deg,#4da6ff,#2563c9);
    border-color:#9fd0ff; box-shadow:0 0 14px rgba(77,166,255,.5); }
  [data-testid="stButtonGroup"] button:is([kind$="Active"],[data-testid$="Active"],[aria-checked="true"],[aria-pressed="true"],[data-selected="true"]) p { color:#fff !important; }
- .st-key-seccao [data-testid="stButtonGroup"], .st-key-seccao [role="group"] { justify-content:center; width:100%; }
  [class*="st-key-jogo_"] [data-testid="stMarkdownContainer"] { margin-bottom:0 !important; }
  [class*="st-key-jogo_"] [data-testid="stElementContainer"]:has(button),
  [class*="st-key-jogo_"] .stButton { width:100% !important; }
@@ -304,8 +319,25 @@ def mostrar_boletim():
     st.button("Limpar boletim", on_click=limpar_palpites, args=(DONO,))
 
 
-seccao = st.pills("Secção", ["Jogos", "Boletim", "Simulador"], default="Jogos", key="seccao",
-                  label_visibility="collapsed") or "Jogos"
+MENU = {"Jogos": "sports_soccer", "Boletim": "receipt_long",
+        "Simulador": "calculate", "Definições": "settings"}
+with st.container(key="barra"):
+    nome_app, menu = st.columns([1, 2], vertical_alignment="center")
+    nome_app.markdown(f'<div class="logo"><img src="{ICONE_URI}" alt=""><b>OVERBALL</b></div>',
+                      unsafe_allow_html=True)
+    seccao = menu.pills("Secção", list(MENU), default="Jogos", key="seccao",
+                        format_func=lambda x: f":material/{MENU[x]}: {x}",
+                        label_visibility="collapsed") or "Jogos"
+if seccao == "Definições":
+    st.subheader("Definições")
+    st.pills("Mostrar jogos dos próximos dias", [3, 7, 14], default=st.session_state.get("dias", 7),
+             key="dias_escolha",
+             on_change=lambda: st.session_state.update(dias=st.session_state.dias_escolha or 7))
+    if st.button("Atualizar jogos"):
+        memoria().clear()
+        st.rerun()
+    st.button("Limpar boletim", on_click=limpar_palpites, args=(DONO,))
+    st.stop()
 if seccao == "Boletim":
     mostrar_boletim()
     st.stop()
@@ -332,12 +364,6 @@ def pagina():
                           default="Todos os jogos", key="filtro", label_visibility="collapsed") or "Todos os jogos"
         pesquisa = st.text_input("Procurar", placeholder="🔍 Equipa, jogador ou liga",
                                  label_visibility="collapsed")
-        with st.popover("Período e atualização"):
-            st.pills("Próximos dias", [3, 7, 14], default=7, key="dias_escolha",
-                     on_change=lambda: st.session_state.update(dias=st.session_state.dias_escolha or 7))
-            if st.button("Atualizar jogos"):
-                memoria().clear()
-                st.rerun()
         rapido = st.pills("Mercado de futebol", list(RAPIDOS), default="Resultado", key="rapido") or "Resultado"
         hoje = datetime.now(LUANDA).strftime("%Y-%m-%d")
         jogos = [j for j in todos
